@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Nike</title>
+    <link
+    href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css"
+    rel="stylesheet"
+/>
+</head>
+<body>
+
+     <main>
+
+       <img class="nike" src="pngwing.com.png" alt="">
+
+        <header>
+            <div class="arrow">
+                <i class="ri-arrow-left-long-line"></i>
+            </div>
+            <div class="logo">
+                <img src="Screenshot_2025-10-23_134507-removebg-preview.png" alt="">
+            </div>
+            <div class="cart">
+                <i class="ri-shopping-cart-2-line"></i>
+                <span class="item-count">3</span>
+            </div>
+        </header>
+        <div class="center">
+            <h1>Nike Air Step 230</h1>
+            <h4>Unisex</h4>
+        </div>
+        <section>
+            
+            <div class="right">
+                <p>size</p>
+                <h2>8</h2>
+                <h2 class="active">9.5</h2>
+                <h2>10</h2>
+                <i class="ri-arrow-down-s-line"></i>
+                
+            </div>
+              <div class="middle">
+                <h3>Active</h3>
+                <div class="actives">
+
+                    <div></div>
+                    
+                        <div class="a"></div>
+                          
+                    
+                    <div></div>
+                    
+                </div>
+                
+            </div>
+            <div class="left">
+                <h3>Fav</h3>
+                <i class="ri-heart-fill"></i>
+                <p>Added</p>
+
+            </div>
+            
+            <img src="pngegg.png" alt="">
+           
+            
+        </section>
+
+        <footer>
+            <div class="f-left">
+                <h4>Question</h4>
+                <h5>?</h5>
+            </div>
+            <div class="f-center">
+                <h2>Price</h2>
+                <h1>$220</h1>
+            </div>
+            <div class="f-right">
+                <p>viewed</p>
+                 <div class="box">
+                    <img src="pngwing.com (1).png" alt="">
+
+                 </div>
+            </div>
+             
+        </footer>
+
+        <footer class="nd">
+            <h3>Swipe Right</h3>
+            <div class="swipe-box">
+                <div class="white-inner-box" id="swipeBox">
+                    <img src="Screenshot_2025-10-23_133852-removebg-preview.png" alt="logo">
+                </div>
+                <div class="added-message" id="addedMessage">
+                    <span>Added to Cart</span>
+                    <i class="ri-shopping-cart-fill"></i>
+                </div>
+                <div class="arrows" id="arrows">
+                    <i class="ri-arrow-right-s-line arrow-1"></i>
+                    <i class="ri-arrow-right-s-line arrow-2"></i>
+                    <i class="ri-arrow-right-s-line arrow-3"></i>
+                </div>
+                <h4 class="cart-text" id="cartText">Add to Cart</h4>
+                
+            </div>
+        </footer>
+     </main>
+
+    <script>
+        const swipeBox = document.getElementById('swipeBox');
+        const addedMessage = document.getElementById('addedMessage');
+        const arrows = document.getElementById('arrows');
+        const cartText = document.getElementById('cartText');
+        let isDragging = false;
+        let startX = 0;
+        let currentX = 0;
+        let isAdded = false;
+
+        // Create success sound using Web Audio API
+        function playSuccessSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            // Success sound frequency
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+
+            // Volume envelope
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+
+            // Second tone for pleasant sound
+            setTimeout(() => {
+                const osc2 = audioContext.createOscillator();
+                const gain2 = audioContext.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioContext.destination);
+                osc2.frequency.value = 1000;
+                osc2.type = 'sine';
+                gain2.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                osc2.start(audioContext.currentTime);
+                osc2.stop(audioContext.currentTime + 0.3);
+            }, 100);
+        }
+
+        // Mouse events
+        swipeBox.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', endDrag);
+
+        // Touch events for mobile
+        swipeBox.addEventListener('touchstart', startDrag);
+        document.addEventListener('touchmove', drag);
+        document.addEventListener('touchend', endDrag);
+
+        function startDrag(e) {
+            if (isAdded) return; // Don't allow dragging if already added
+            isDragging = true;
+            startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            swipeBox.style.transition = 'none';
+        }
+
+        function drag(e) {
+            if (!isDragging || isAdded) return;
+
+            e.preventDefault();
+            currentX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            const diff = currentX - startX;
+
+            // Only allow dragging to the right with smooth resistance
+            if (diff > 0) {
+                const maxDrag = window.innerWidth - 200;
+                const resistance = Math.min(diff, maxDrag);
+                swipeBox.style.transform = `translateX(${resistance}px)`;
+
+                // Add slight opacity change for visual feedback
+                const opacity = Math.max(1 - (diff / 300), 0.3);
+                swipeBox.style.opacity = opacity;
+            }
+        }
+
+        function endDrag() {
+            if (!isDragging || isAdded) return;
+
+            isDragging = false;
+            const diff = currentX - startX;
+            swipeBox.style.transition = 'transform 0.4s cubic-bezier(0.4, 0.0, 0.2, 1), opacity 0.4s ease';
+
+            // If swiped more than 120px, complete the swipe
+            if (diff > 120) {
+                isAdded = true;
+                swipeBox.classList.add('swiped');
+
+                // Play success sound
+                playSuccessSound();
+
+                // Hide arrows and "Add to Cart" text with smooth fade
+                arrows.style.transition = 'opacity 0.3s ease';
+                cartText.style.transition = 'opacity 0.3s ease';
+                arrows.style.opacity = '0';
+                cartText.style.opacity = '0';
+
+                setTimeout(() => {
+                    arrows.style.display = 'none';
+                    cartText.style.display = 'none';
+                }, 300);
+
+                // Show "Added to Cart" message permanently
+                setTimeout(() => {
+                    addedMessage.classList.add('show');
+                }, 400);
+            } else {
+                // Return to original position with bounce
+                swipeBox.style.transform = 'translateX(0)';
+                swipeBox.style.opacity = '1';
+            }
+        }
+    </script>
+</body>
+</html>
